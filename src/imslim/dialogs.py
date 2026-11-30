@@ -2,10 +2,18 @@
 
 import html
 import os
+import sys
 from typing import override
 
 from PySide6.QtCore import QEvent, Qt, QTimer, QUrl, Signal
-from PySide6.QtGui import QCloseEvent, QColor, QDesktopServices, QKeyEvent, QPalette
+from PySide6.QtGui import (
+    QCloseEvent,
+    QColor,
+    QDesktopServices,
+    QFont,
+    QKeyEvent,
+    QPalette,
+)
 from PySide6.QtWidgets import (
     QApplication,
     QComboBox,
@@ -32,11 +40,14 @@ from .icons import imslim_icon, shield_alert_icon
 from .result_item import ResultItem, ResultState
 from .settings_manager import SettingsManager, config_file_path, log_file_path
 from .system_info import static_about_pairs, system_info_pairs
-from .theme import apply_muted_palette
+from .theme import apply_muted_palette, combo_stylesheet, form_stylesheet
 from .widgets import plain_tooltip
 from .workers import VersionProbeTask, start_task
 
 _GITHUB_URL = "https://github.com/dcog989/ImSlim"
+_ABOUT_LOGO_PX = 112
+# Vertical breathing room around each horizontal rule in the facts table.
+_ABOUT_RULE_PADDING = 8
 # The completion list is for failures and a sample; a huge batch must not
 # build one widget per file on the UI thread.
 _MAX_LISTED = 200
@@ -306,8 +317,18 @@ def _elapsed_text(seconds: float) -> str:
     return _("{minutes} min {seconds:.0f} s").format(minutes=minutes, seconds=secs)
 
 
+def _install_directory() -> str:
+    """Where the running app lives: the AppImage, the frozen bundle, or the package."""
+    appimage = os.environ.get("APPIMAGE")
+    if appimage:
+        return os.path.dirname(appimage)
+    if getattr(sys, "frozen", False):
+        return os.path.dirname(sys.executable)
+    return os.path.dirname(os.path.abspath(__file__))
+
+
 class AboutView(QWidget):
-    """Logo, facts table with clickable paths, log level, and the copied environment."""
+    """Logo, tagline, facts table with clickable paths, log level, links and copyright."""
 
     def __init__(self, settings: SettingsManager, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -316,6 +337,8 @@ class AboutView(QWidget):
         self._populated: bool = False
         self._probe_worker: VersionProbeTask | None = None
         self._muted: list[tuple[QWidget, float, QPalette.ColorRole, QPalette.ColorRole]] = []
+        self._log_level_combo: QComboBox | None = None
+        self._refreshing_theme: bool = False
         self._build()
 
     def _mute(
@@ -332,34 +355,49 @@ class AboutView(QWidget):
     @override
     def changeEvent(self, event: QEvent) -> None:
         if event.type() == QEvent.Type.PaletteChange:
+            self.refresh_theme()
+        super().changeEvent(event)
+
+    def refresh_theme(self) -> None:
+        """Re-apply the colors baked into stylesheets after a palette change."""
+        if self._refreshing_theme:
+            return
+        self._refreshing_theme = True
+        try:
             for widget, factor, fg_role, bg_role in self._muted:
                 apply_muted_palette(widget, factor, fg_role=fg_role, bg_role=bg_role)
-        super().changeEvent(event)
+            self.setStyleSheet(form_stylesheet())
+            if self._log_level_combo is not None:
+                self._log_level_combo.setStyleSheet(combo_stylesheet())
+        finally:
+            self._refreshing_theme = False
 
     def _build(self) -> None:
         layout = QVBoxLayout(self)
         layout.setContentsMargins(24, 24, 24, 24)
         layout.setSpacing(8)
         layout.setAlignment(Qt.AlignmentFlag.AlignTop | Qt.AlignmentFlag.AlignHCenter)
+        self.setStyleSheet(form_stylesheet())
 
         icon = QLabel()
-        icon.setPixmap(imslim_icon().pixmap(80))
+        icon.setPixmap(imslim_icon().pixmap(_ABOUT_LOGO_PX))
         icon.setAlignment(Qt.AlignmentFlag.AlignCenter)
         layout.addWidget(icon)
+        layout.addSpacing(8)
 
         title = QLabel("ImSlim")
-        title_font = title.font()
-        title_font.setPointSize(18)
-        title_font.setBold(True)
+        title_font = QFont("DejaVu Sans Mono")
+        title_font.setPixelSize(28)
+        title_font.setWeight(QFont.Weight.Bold)
         title.setFont(title_font)
         title.setAlignment(Qt.AlignmentFlag.AlignCenter)
         layout.addWidget(title)
+        layout.addSpacing(8)
 
         tagline = QLabel(_("Compress common image formats, lossless or lossy."))
         self._mute(tagline)
         tagline.setAlignment(Qt.AlignmentFlag.AlignCenter)
         layout.addWidget(tagline)
-        layout.addSpacing(14)
 
         table = QGridLayout()
         table.setHorizontalSpacing(32)
@@ -367,52 +405,82 @@ class AboutView(QWidget):
         table.setColumnMinimumWidth(0, 64)
         table.setColumnStretch(1, 1)
 
-        log_file = log_file_path()
-        config_file = config_file_path()
         row = 0
-        self._add_row(table, row, _("Version"), QLabel(__version__))
-        row += 1
         self._add_separator(table, row)
         row += 1
-        self._add_row(table, row, _("Config"), self._path_link(config_file))
+        self._add_row(table, row, _("Version"), QLabel(__version__))
         row += 1
-        self._add_row(table, row, _("Logs"), self._path_link(os.path.dirname(log_file)))
+        self._add_row(table, row, _("Install"), self._path_link(_install_directory()))
         row += 1
         self._add_row(
             table,
             row,
-            _("Latest log"),
-            self._link(_("Open latest log"), QUrl.fromLocalFile(log_file)),
+            _("Config"),
+            self._path_link(os.path.dirname(config_file_path())),
+        )
+        row += 1
+        self._add_row(
+            table,
+            row,
+            _("Logs"),
+            self._path_link(os.path.dirname(log_file_path())),
         )
         row += 1
         self._add_row(table, row, _("Log level"), self._build_log_level())
         row += 1
         self._add_separator(table, row)
         row += 1
-        self._add_row(table, row, _("Source"), self._link(_GITHUB_URL, QUrl(_GITHUB_URL)))
-        layout.addLayout(table)
 
-        layout.addSpacing(14)
-        self.copy_button: QPushButton = QPushButton(_("Copy Environment"))
+        self.copy_button: QPushButton = QPushButton(_("Copy system information"))
         self.copy_button.setMinimumWidth(180)
         # The probe runs off the UI thread; wait for it so the copied text
         # always carries the tool versions.
         self.copy_button.setEnabled(False)
         _res = self.copy_button.clicked.connect(self._copy_environment)
-        layout.addWidget(self.copy_button, alignment=Qt.AlignmentFlag.AlignHCenter)
+        table.addWidget(
+            self.copy_button,
+            row,
+            0,
+            1,
+            2,
+            alignment=Qt.AlignmentFlag.AlignHCenter,
+        )
+        layout.addLayout(table)
         self._copy_reset: QTimer = QTimer(self)
         self._copy_reset.setSingleShot(True)
         self._copy_reset.setInterval(_COPY_RESET_MS)
         _res = self._copy_reset.timeout.connect(self._reset_copy_button)
+
+        layout.addSpacing(8)
+        links = QHBoxLayout()
+        links.setSpacing(16)
+        links.setAlignment(Qt.AlignmentFlag.AlignHCenter)
+        for text, url in (
+            (_("Website"), _GITHUB_URL),
+            (_("Releases"), f"{_GITHUB_URL}/releases"),
+            (_("Report a bug"), f"{_GITHUB_URL}/issues/new"),
+        ):
+            links.addWidget(self._link(text, QUrl(url)))
+        layout.addLayout(links)
+
+        footer = QLabel(_("ImSlim © since 2026. GPL-3.0 License."))
+        self._mute(footer, factor=0.6)
+        footer_font = footer.font()
+        footer_font.setPointSizeF(max(1.0, footer_font.pointSizeF() - 2))
+        footer.setFont(footer_font)
+        footer.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        layout.addWidget(footer)
         layout.addStretch(1)
 
     def _build_log_level(self) -> QComboBox:
         combo = QComboBox()
         combo.addItems([_LOG_LEVEL_LABELS[level] for level in LOG_LEVELS])
-        combo.setMaximumWidth(160)
+        combo.setStyleSheet(combo_stylesheet())
+        combo.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToContents)
         level = self._settings.log_level
         combo.setCurrentIndex(LOG_LEVELS.index(level) if level in LOG_LEVELS else 1)
         _res = combo.currentIndexChanged.connect(self._on_log_level)
+        self._log_level_combo = combo
         return combo
 
     def _on_log_level(self, index: int) -> None:
@@ -427,9 +495,18 @@ class AboutView(QWidget):
         grid.addWidget(key, row, 0)
         if isinstance(value, QLabel):
             value.setMaximumWidth(420)
-        grid.addWidget(value, row, 1)
+        grid.addWidget(
+            value,
+            row,
+            1,
+            Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter,
+        )
 
     def _add_separator(self, grid: QGridLayout, row: int) -> None:
+        holder = QWidget()
+        holder_layout = QVBoxLayout(holder)
+        holder_layout.setContentsMargins(0, _ABOUT_RULE_PADDING, 0, _ABOUT_RULE_PADDING)
+        holder_layout.setSpacing(0)
         line = QFrame()
         line.setFrameShape(QFrame.Shape.HLine)
         self._mute(
@@ -438,7 +515,8 @@ class AboutView(QWidget):
             fg_role=QPalette.ColorRole.WindowText,
             bg_role=QPalette.ColorRole.Window,
         )
-        grid.addWidget(line, row, 0, 1, 2)
+        holder_layout.addWidget(line)
+        grid.addWidget(holder, row, 0, 1, 2)
 
     @staticmethod
     def _link(text: str, url: QUrl) -> QLabel:
@@ -489,7 +567,7 @@ class AboutView(QWidget):
             self._probe_worker.cancel()
 
     def _reset_copy_button(self) -> None:
-        self.copy_button.setText(_("Copy Environment"))
+        self.copy_button.setText(_("Copy system information"))
 
     def _copy_environment(self) -> None:
         QApplication.clipboard().setText(self._env_text())
@@ -503,18 +581,10 @@ class AboutDialog(QDialog):
     def __init__(self, settings: SettingsManager, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self.setWindowTitle(_("About ImSlim"))
-        self.resize(560, 480)
         self.tab: AboutView = AboutView(settings)
         _res = self.finished.connect(self.tab.cancel_probe)
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.addWidget(self.tab)
-        buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)
-        buttons.button(QDialogButtonBox.StandardButton.Close).setText(_("Close"))
-        _res = buttons.rejected.connect(self.close)
-        wrapper = QHBoxLayout()
-        wrapper.setContentsMargins(12, 0, 12, 12)
-        wrapper.addStretch(1)
-        wrapper.addWidget(buttons)
-        layout.addLayout(wrapper)
+        self.resize(620, self.sizeHint().height())
         self.tab.populate()

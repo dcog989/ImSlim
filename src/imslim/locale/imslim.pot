@@ -6,9 +6,9 @@
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: imslim 2.0.0\n"
+"Project-Id-Version: imslim 2.2.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-10 07:31+0000\n"
+"POT-Creation-Date: 2026-11-30 11:51+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -61,166 +61,174 @@ msgstr ""
 msgid "Format of this file is not supported."
 msgstr ""
 
-#: src/imslim/dialogs.py:47
+#: src/imslim/dialogs.py:58
 msgid "None"
 msgstr ""
 
-#: src/imslim/dialogs.py:48
+#: src/imslim/dialogs.py:59
 msgid "Debug"
 msgstr ""
 
-#: src/imslim/dialogs.py:49
+#: src/imslim/dialogs.py:60
 msgid "Info"
 msgstr ""
 
-#: src/imslim/dialogs.py:50 src/imslim/result_item_row.py:223
+#: src/imslim/dialogs.py:61 src/imslim/result_item_row.py:223
 msgid "Warning"
 msgstr ""
 
-#: src/imslim/dialogs.py:51 src/imslim/now.py:114 src/imslim/now.py:122
+#: src/imslim/dialogs.py:62 src/imslim/now.py:114 src/imslim/now.py:122
 #: src/imslim/properties.py:93 src/imslim/result_item_row.py:215
 #: src/imslim/window.py:569 src/imslim/window.py:575
 msgid "Error"
 msgstr ""
 
-#: src/imslim/dialogs.py:71
+#: src/imslim/dialogs.py:82
 msgid "Processing…"
 msgstr ""
 
-#: src/imslim/dialogs.py:78
+#: src/imslim/dialogs.py:89
 msgid "Cancel"
 msgstr ""
 
-#: src/imslim/dialogs.py:91
+#: src/imslim/dialogs.py:102
 #, python-brace-format
 msgid "{done} of {total} images"
 msgstr ""
 
-#: src/imslim/dialogs.py:147
+#: src/imslim/dialogs.py:158
 msgid "Finished"
 msgstr ""
 
-#: src/imslim/dialogs.py:164
+#: src/imslim/dialogs.py:175
 msgid "Compression cancelled"
 msgstr ""
 
-#: src/imslim/dialogs.py:164
+#: src/imslim/dialogs.py:175
 msgid "Compression finished"
 msgstr ""
 
-#: src/imslim/dialogs.py:177 src/imslim/formats.py:314
+#: src/imslim/dialogs.py:188 src/imslim/formats.py:314
 msgid "Images"
 msgstr ""
 
-#: src/imslim/dialogs.py:179
+#: src/imslim/dialogs.py:190
 msgid "Time"
 msgstr ""
 
-#: src/imslim/dialogs.py:183 src/imslim/properties.py:42
+#: src/imslim/dialogs.py:194 src/imslim/properties.py:42
 msgid "Size"
 msgstr ""
 
-#: src/imslim/dialogs.py:186 src/imslim/result_item_row.py:203
+#: src/imslim/dialogs.py:197 src/imslim/result_item_row.py:203
 msgid "Skipped"
 msgstr ""
 
-#: src/imslim/dialogs.py:189 src/imslim/result_item_row.py:69
+#: src/imslim/dialogs.py:200 src/imslim/result_item_row.py:69
 msgid "Cancelled"
 msgstr ""
 
-#: src/imslim/dialogs.py:191 src/imslim/result_item_row.py:71
+#: src/imslim/dialogs.py:202 src/imslim/result_item_row.py:71
 msgid "Failed"
 msgstr ""
 
-#: src/imslim/dialogs.py:202 src/imslim/dialogs.py:513
-#: src/imslim/options_view.py:435 src/imslim/properties.py:120
+#: src/imslim/dialogs.py:213 src/imslim/options_view.py:435
+#: src/imslim/properties.py:120
 msgid "Close"
 msgstr ""
 
-#: src/imslim/dialogs.py:203 src/imslim/dialogs.py:238
+#: src/imslim/dialogs.py:214 src/imslim/dialogs.py:249
 msgid "Copy Results"
 msgstr ""
 
-#: src/imslim/dialogs.py:207
+#: src/imslim/dialogs.py:218
 msgid "Open Output Folder"
 msgstr ""
 
-#: src/imslim/dialogs.py:234 src/imslim/dialogs.py:496
+#: src/imslim/dialogs.py:245 src/imslim/dialogs.py:574
 msgid "Copied"
 msgstr ""
 
-#: src/imslim/dialogs.py:263
+#: src/imslim/dialogs.py:274
 #, python-brace-format
 msgid "… and {count} more files"
 msgstr ""
 
-#: src/imslim/dialogs.py:273
+#: src/imslim/dialogs.py:284
 #, python-brace-format
 msgid "Failed: {name}"
 msgstr ""
 
-#: src/imslim/dialogs.py:276
+#: src/imslim/dialogs.py:287
 #, python-brace-format
 msgid "{name} — Skipped"
 msgstr ""
 
-#: src/imslim/dialogs.py:278
+#: src/imslim/dialogs.py:289
 #, python-brace-format
 msgid "Cancelled: {name}"
 msgstr ""
 
-#: src/imslim/dialogs.py:281
+#: src/imslim/dialogs.py:292
 #, python-brace-format
 msgid "{name} — {percent}%"
 msgstr ""
 
-#: src/imslim/dialogs.py:303
+#: src/imslim/dialogs.py:314
 #, python-brace-format
 msgid "{seconds:.1f} s"
 msgstr ""
 
-#: src/imslim/dialogs.py:306
+#: src/imslim/dialogs.py:317
 #, python-brace-format
 msgid "{minutes} min {seconds:.0f} s"
 msgstr ""
 
-#: src/imslim/dialogs.py:358
+#: src/imslim/dialogs.py:397
 msgid "Compress common image formats, lossless or lossy."
 msgstr ""
 
-#: src/imslim/dialogs.py:373
+#: src/imslim/dialogs.py:411
 msgid "Version"
 msgstr ""
 
-#: src/imslim/dialogs.py:377
+#: src/imslim/dialogs.py:413
+msgid "Install"
+msgstr ""
+
+#: src/imslim/dialogs.py:418
 msgid "Config"
 msgstr ""
 
-#: src/imslim/dialogs.py:379
+#: src/imslim/dialogs.py:425
 msgid "Logs"
 msgstr ""
 
-#: src/imslim/dialogs.py:384
-msgid "Latest log"
-msgstr ""
-
-#: src/imslim/dialogs.py:385
-msgid "Open latest log"
-msgstr ""
-
-#: src/imslim/dialogs.py:388
+#: src/imslim/dialogs.py:429
 msgid "Log level"
 msgstr ""
 
-#: src/imslim/dialogs.py:392
-msgid "Source"
+#: src/imslim/dialogs.py:434 src/imslim/dialogs.py:570
+msgid "Copy system information"
 msgstr ""
 
-#: src/imslim/dialogs.py:396 src/imslim/dialogs.py:492
-msgid "Copy Environment"
+#: src/imslim/dialogs.py:459
+msgid "Website"
 msgstr ""
 
-#: src/imslim/dialogs.py:505 src/imslim/options_view.py:272
+#: src/imslim/dialogs.py:460
+msgid "Releases"
+msgstr ""
+
+#: src/imslim/dialogs.py:461
+msgid "Report a bug"
+msgstr ""
+
+#: src/imslim/dialogs.py:466
+msgid "ImSlim © since 2026. GPL-3.0 License."
+msgstr ""
+
+#: src/imslim/dialogs.py:583 src/imslim/options_view.py:272
 #: src/imslim/options_view.py:273
 msgid "About ImSlim"
 msgstr ""
@@ -687,48 +695,48 @@ msgstr ""
 msgid "Clear entire queue"
 msgstr ""
 
-#: src/imslim/queue_view.py:318
+#: src/imslim/queue_view.py:321
 msgid "Drop or paste files or directory here to compress."
 msgstr ""
 
-#: src/imslim/queue_view.py:335
+#: src/imslim/queue_view.py:338
 msgid "Add"
 msgstr ""
 
-#: src/imslim/queue_view.py:430
+#: src/imslim/queue_view.py:433
 msgid "List view; click for thumbnails"
 msgstr ""
 
-#: src/imslim/queue_view.py:431
+#: src/imslim/queue_view.py:434
 msgid "Thumbnail view; click for a list"
 msgstr ""
 
-#: src/imslim/queue_view.py:490
+#: src/imslim/queue_view.py:493
 msgid "Add Files…"
 msgstr ""
 
-#: src/imslim/queue_view.py:492
+#: src/imslim/queue_view.py:495
 msgid "Add Directory…"
 msgstr ""
 
-#: src/imslim/queue_view.py:498
+#: src/imslim/queue_view.py:501
 msgid "Remove from Queue"
 msgstr ""
 
-#: src/imslim/queue_view.py:501
+#: src/imslim/queue_view.py:504
 msgid "Clear Queue"
 msgstr ""
 
-#: src/imslim/queue_view.py:550
+#: src/imslim/queue_view.py:553
 #, python-format
 msgid "Showing only the first %d files; all of them are still processed."
 msgstr ""
 
-#: src/imslim/queue_view.py:719
+#: src/imslim/queue_view.py:733
 msgid "1 file"
 msgstr ""
 
-#: src/imslim/queue_view.py:719
+#: src/imslim/queue_view.py:733
 #, python-brace-format
 msgid "{count} files"
 msgstr ""

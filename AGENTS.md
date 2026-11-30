@@ -6,6 +6,12 @@
 - Description: Desktop app to compress images in PNG, JPEG, GIF, WebP, AVIF, JXL and SVG formats, in lossless or lossy mode. BMP and TIFF sources are re-encoded to WebP. Built on the external tools pngquant/oxipng, cjpegli/djpegli, mozjpeg jpegtran, cwebp, gifsicle, cjxl/djxl, avifdec/avifenc and svgo. Tools are bundled per-platform in `src/imslim/bin/` (built by `scripts/build_tools.sh`); `src/imslim/binary_resolver.py` resolves them (frozen-binary aware for PyInstaller).
 - Tech: Python (>=3.14), PySide6 (Qt6). Setup and deps managed via `uv`. Lint/format via `ruff`; type-check via `basedpyright`.
 
+### Environment
+
+- fish is the shell: user-facing commands must be fish-compatible.
+- `bun` for JS/TS; `yay` (not paru) for AUR packages.
+- `sudo` needs a password: give the exact command for the user to run.
+
 ### Key Files
 
 - `src/imslim/main.py` — entry point / application bootstrap, CLI args (`--help`/`--version`/`--now`), single-instance server and the ImSlimNow path
@@ -40,7 +46,7 @@
 - `src/imslim/assets/imslim.svg` — main window logo
 - Tests: `tests/` (pytest unit tests for compressor command building, batch summary and pipeline branches, format/percent math, JPEG encode + metadata, output writer, result-item manager and system info)
 
-### Commands
+### Workflow
 
 - Install: `uv sync`
 - Dev: `just run` (`uv run imslim`, or `python -m imslim`)
@@ -56,15 +62,18 @@
 - Package standalone binary: `just package` → `dist/ImSlim-*-linux-x86_64.AppImage` (PyInstaller via `imslim.spec`; icons via `scripts/make_icons.py`)
 - Release: `cog bump --auto` (Cocogitto, external Rust binary — `cargo install cocogitto` / `pacman -S cocogitto` / `brew install cocogitto`; config in `cog.toml`). Bumps version, syncs `pyproject.toml` + `src/imslim/__init__.py`, writes `CHANGELOG.md`, and tags. Pushing a version tag (e.g. `v0.5.1`, with `v` prefix via `tag_prefix` in `cog.toml`) runs `.github/workflows/release.yml`, which builds the Linux AppImage and wheel and attaches them to the GitHub release.
 
+### Tools
+
+- File tools (glob, grep, read, write, edit, shell) are called directly, never as `tools.*` inside `execute`, which exposes only `browser.*`, `opencode.*` and `search()` results.
+
 ### File System Access
 
-- Allowed: <project root> and all contained directories + files; `/tmp/*`
-- Read-Only: `.env*`, `.git/`
-- Disallowed: everything not listed in 'Allowed' unless user grants permission.
-- Require confirmation: adding/removing dependencies, any operation outside project root
-- Do not delete files or make destructive changes without confirmation.
+- Allowed: project root and below, plus `/tmp/*`.
+- Read-only: `.env*`, `.git/`, `.docs/`, `/etc`, `~/.config`, `~/.local`, `~/Pictures/Screenshots/`.
+- Everything else needs permission.
+- Confirm before: adding or removing dependencies, anything outside the project root, deleting files, any destructive change.
 
-### Common Patterns
+### Patterns
 
 - Add a setting: Add key + accessors in `src/imslim/settings_manager.py`, expose it in `src/imslim/options_view.py` (or the About view for app-level info), and consume it via `BatchOptions` / the relevant compressor under `src/imslim/compressors/`.
 - Add a format: Create a compressor subclass in `src/imslim/compressors/`, add it to `ALL_COMPRESSORS` in `src/imslim/compressors/__init__.py`, and add a `FormatSpec` to `FORMAT_SPECS` in `src/imslim/formats.py` (MIME + extensions, decoder, knobs). Every lookup table, the file-dialog filter, the settings defaults and the format selector are derived from it.
@@ -73,51 +82,46 @@
 - Compressor pipeline: override `build_command(result_item, options, input_path)` to return a pure `list[Command]` (a `NamedTuple` of `argv: list[str] | None`, `action: Callable[[], None] | None`, `stdout_path: str | None`, `ignore_errors: bool`, `temp_files: tuple[str, ...]`, `adapt: Callable[[list[str]], list[str]] | None`, defined in `src/imslim/commands.py`). Declare every temporary file a command creates in `temp_files` so cleanup is derived; implement `get_file_type()` as needed. Pre-decode with `decode_commands()` rather than doing work in the builder.
 - State access: Read/write mode and settings through `SettingsManager` (exposed on the window as `self.settings`).
 
+### Verification
+
+- Do not run test, lint, format or type-check commands unless the user asks; when they do, use the stage recipe (`just test`, `just lint`, `just format`), never the tool underneath.
+
 ---
 
 ## General Guidelines
 
 ### Code Changes
 
-- For non-trivial work, propose an approach and confirm before implementing, including architectural changes.
-- Keep modifications minimal and scoped; prefer incremental improvements over rewrites.
-- Use explicit types and named constants (no magic numbers).
-- Return explicit error types; do not suppress exceptions.
-- Follow standard repository linting and formatting configs.
-- Decompose files over 400 lines if they mix concerns.
-- Name things clearly; reserve comments for the non-obvious why (workarounds, edge cases).
-- Never run git mutations (commit, push, reset, rebase, amend) unless explicitly instructed.
-- Do not create documentation files unless explicitly requested.
-- Adhere to <https://develop.kde.org/hig/>.
-- Use APCA rather than WCAG for color contrast.
+Apply these to code; answer other questions normally.
 
-### Author Environment
-
-- Ryzen 5800X3D, Radeon RX 7900 XT, Display (AW3225QF); CachyOS, KDE, KWin / Wayland, Btrfs.
-- fish shell, Ghostty terminal, Fresh TUI editor, yay package manager, bun npm manager, Firefox, Zed code editor.
+- Smallest complete change: reuse an existing helper the way the code does; else the stdlib or platform; else an installed dependency; else one line; else the minimum new code. No dependency for a few lines.
+- Know the blast radius before editing: what it breaks for users (data it would destroy or expose, callers that stop working), and every caller, test, fixture, config and export it touches. Then finish it.
+- Keep the codebase's structure: its layers, interfaces and conventions; improve incrementally, no rewrites; split files over 400 lines that mix concerns.
+- When sizes tie, pick the option correct on edge cases; a one-liner that needs decoding is not short.
+- For non-trivial work, propose the approach and confirm first, architectural changes included.
+- No speculative options, flags, wrappers or "for later" code. Deletion beats addition: if the feature need not exist, say so in one line.
+- Bug fix: root cause once in the shared code; moved or merged code keeps its validation and error handling.
+- Never cut: input validation at trust boundaries, error handling that prevents data loss, security, accessibility, calibration the hardware needs, anything the user asked for.
+- Named constants, no magic numbers; explicit types where the language has them; explicit error types, no suppressed exceptions.
+- Comment only the non-obvious why; a known limit gets `shortcut: <the limit>, <when to upgrade>`.
+- Docs: update existing ones when a public interface changes; create none unless asked.
+- No git mutations (commit, push, reset, rebase, amend) unless instructed.
+- KDE HIG; APCA over WCAG; international spelling.
 
 ### Testing
 
-- Add tests only when the logic is genuinely testable and worth guarding. No test files for trivial changes or behavior the environment cannot test reliably (e.g. UI layout/click mapping).
+- Test only logic worth guarding. No tests for trivial changes or what the environment cannot verify (UI layout, click mapping).
+- Risky logic (branching, loops, parsers, money, security, permissions) gets one small test or an assert-based self-check.
 
-### Definition of Done
+### Commits
 
-- Logic fully implemented.
-- Existing docs updated if public interfaces changed.
-- Run the corresponding `Workflow` command when `Verification` requires it.
+- Print a conventional commit message in a fenced block on completion. Body only when the why is not obvious. Never hard-wrap.
 
-### Commit Messages
+### Style
 
-- On completion of an update or fix, print a conventional commit message in a fenced code block.
-- Add a body only when the "why" isn't obvious.
-- Never hard-wrap: one physical line per paragraph, however long.
-
-### Communication Style
-
-- Short declarative sentences, one idea per line.
-- Instructions: numbered steps, one action each (exact command, path, or code); no prose recap.
-- Explanations: essential context only. End question answers with `TL;DR:`, one sentence; omit for status updates and completed work.
-- Tone: no preamble, restating, hedging, disclaimers, emotional framing, or closing offers.
+- One idea per sentence and line. Answer first; at most two lines of support.
+- Instructions: numbered, one action each, no recap.
+- Essential facts only. A question ends with a one-sentence `TL;DR:`.
+- No preamble, restating, hedging, disclaimers, self-reference, closing offers, alternatives, or footers.
+- State a risk only with a concrete failure mode and trigger.
 - Ask when requirements are ambiguous.
-- Answer only what was asked; omit skipped items, asides, and optional suggestions unless requested.
-- Do not append a "skipped / risk" footer.

@@ -17,8 +17,7 @@ PLATFORM_DIR = "linux-x86_64"
 BIN_DIR = project_root / "src" / "imslim" / "bin" / PLATFORM_DIR
 if not BIN_DIR.is_dir():
     raise SystemExit(
-        f"No bundled tools for {PLATFORM_DIR} at {BIN_DIR}. "
-        "Run scripts/build_tools.sh first."
+        f"No bundled tools for {PLATFORM_DIR} at {BIN_DIR}. Run scripts/build_tools.sh first."
     )
 
 datas = [

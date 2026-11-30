@@ -6,14 +6,14 @@ ignore_merge_commits = true
 tag_prefix = "v"
 
 pre_bump_hooks = [
-    # Fail before the bump if main diverged; the push hooks would otherwise strand the tag.
-    "if git remote get-url origin >/dev/null 2>&1; then git fetch --quiet origin main && git merge-base --is-ancestor origin/main HEAD; fi",
-    "just check",
-    # Keep the package manifest and __version__ in sync with the bumped tag.
-    # `{{version}}` is replaced by cog with the target version before the hooks run.
-    "sed -i 's/^version = .*/version = \"{{version}}\"/' pyproject.toml && grep -q '^version = \"{{version}}\"' pyproject.toml",
-    "sed -i 's/^__version__ = .*/__version__ = \"{{version}}\"/' src/imslim/__init__.py && grep -q '^__version__ = \"{{version}}\"' src/imslim/__init__.py",
-    "uv lock",
+  # Fail before the bump if main diverged; the push hooks would otherwise strand the tag.
+  "if git remote get-url origin >/dev/null 2>&1; then git fetch --quiet origin main && git merge-base --is-ancestor origin/main HEAD; fi",
+  "just check",
+  # Keep the package manifest and __version__ in sync with the bumped tag.
+  # `{{version}}` is replaced by cog with the target version before the hooks run.
+  "sed -i 's/^version = .*/version = \"{{version}}\"/' pyproject.toml && grep -q '^version = \"{{version}}\"' pyproject.toml",
+  "sed -i 's/^__version__ = .*/__version__ = \"{{version}}\"/' src/imslim/__init__.py && grep -q '^__version__ = \"{{version}}\"' src/imslim/__init__.py",
+  "uv lock",
 ]
 
 # cog creates lightweight tags, so --follow-tags would not push the release tag.
