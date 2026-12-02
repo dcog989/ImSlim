@@ -83,27 +83,26 @@ just clean          # remove all build artifacts
 just distclean      # remove build tools - expensive!
 just fix            # auto fix lint issues and format
 just init           # runs uv sync, installs deps
-just install        # install locally (even if version unchanged)
+just install        # symlink the venv into ~/.local/bin and add desktop entries
 just package        # build the Linux AppImage
 just run            # runs the app
 just tools          # runs build script for image libraries
 just translations   # extract strings and rebuild translation catalogs
-just uninstall      # remove the uv tool, desktop entry, icon and AppImage
+just uninstall      # remove the desktop entries, icon and AppImage
 just update-tools   # update and build tools to latest versions
 just update         # refresh dependency lockfile to newest versions
 ```
 
 ```sh
-uv tool upgrade imslim       # just imslim
-just update && uv sync       # this project's Python deps
-uv tool upgrade --all        # global uv-installed tools
+just init                             # refresh this project's Python deps (uv sync)
+uv tool upgrade --all                 # global uv-installed tools
 ```
 
 UI strings are wrapped in `_()` from `imslim._i18n`, which loads gettext catalogs from `src/imslim/locale/`. Add a language with `./scripts/translations.sh init <lang>`, edit its `.po`, then
 `just translations` to regenerate the template and compile the `.mo` files (requires GNU gettext). Untranslated builds fall back to English.
 
 > [!NOTE]
-> `just install`: installs the app into the user's home (via `uv tool install`), registers it as a handler for supported image types and directories, and refreshes the desktop menu cache with whatever tool the distro provides (`kbuildsycoca` on KDE, `update-desktop-database` on freedesktop-based DEs). It runs `kbuildsycoca6`/`kbuildsycoca5` or `update-desktop-database` when present, so it works across KDE, GNOME, XFCE, and others.
+> `just install`: symlinks the editable project venv (`.venv/bin/imslim`) into `~/.local/bin`, registers the app as a handler for supported image types and directories, and refreshes the desktop menu cache with whatever tool the distro provides (`kbuildsycoca` on KDE, `update-desktop-database` on freedesktop-based DEs). It runs `kbuildsycoca6`/`kbuildsycoca5` or `update-desktop-database` when present, so it works across KDE, GNOME, XFCE, and others. Code changes take effect immediately; no reinstall and no separate environment.
 
 ---
 

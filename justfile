@@ -41,7 +41,7 @@ check-release: lint format-check conventions test
 #----------------------------------------------------------------------
 # Remove build artifacts.
 clean:
-    rm -rf .venv dist build .ruff_cache .pytest_cache
+    rm -rf dist build .ruff_cache .pytest_cache
     find . -name __pycache__ -type d -exec rm -rf {} +
 
 #----------------------------------------------------------------------
@@ -121,13 +121,15 @@ init:
     uv sync --all-groups
 
 #----------------------------------------------------------------------
-# Install as a uv tool, with desktop entries and icon.
+# Symlink the editable venv into ~/.local/bin, with desktop entries and icon.
 install: require-tools
     #!/usr/bin/env bash
     set -euo pipefail
-    uv tool install . --force
+    uv sync
     data_home={{ _data_home }}
-    bin="$(command -v imslim 2>/dev/null || echo "$HOME/.local/bin/imslim")"
+    bin="$HOME/.local/bin/imslim"
+    mkdir -p "$HOME/.local/bin"
+    ln -sf "$PWD/.venv/bin/imslim" "$bin"
     mkdir -p "$data_home/applications" "$data_home/icons/hicolor/scalable/apps"
     sed "s|^Exec=.*|Exec=\"$bin\" %F|" assets/imslim.desktop | install -Dm644 /dev/stdin "$data_home/applications/imslim.desktop"
     sed "s|^Exec=.*|Exec=\"$bin\" --now %F|" assets/imslim-now.desktop | install -Dm644 /dev/stdin "$data_home/applications/imslim-now.desktop"
@@ -197,12 +199,12 @@ types:
     uv run --locked basedpyright src/imslim
 
 #----------------------------------------------------------------------
-# Remove the uv tool, desktop entries and icon.
+# Remove the symlink, desktop entries and icon.
 uninstall:
     #!/usr/bin/env bash
     set -uo pipefail
     data_home={{ _data_home }}
-    uv tool uninstall imslim || true
+    rm -f "$HOME/.local/bin/imslim"
     rm -f "$data_home/applications/imslim.desktop" "$data_home/applications/imslim-now.desktop"
     rm -f "$data_home/icons/hicolor/scalable/apps/imslim.svg"
     rm -f "$HOME/Applications/ImSlim.AppImage"
