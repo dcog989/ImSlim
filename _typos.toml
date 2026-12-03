@@ -1,0 +1,14 @@
+#
+# typos configuration. CHANGELOG.md is generated from commit history by cocogitto and
+# embeds short commit hashes, which the spell checker reads as words (e.g. "ba").
+# assets/ holds screenshots; their compressed bytes look like words to the checker.
+[files]
+extend-exclude = ["CHANGELOG.md", "assets/"]
+
+# PyInstaller's `datas`, the deliberate `--nwo` CLI fixture, and PNGs/APNGs.
+[default.extend-words]
+datas = "datas"
+nwo = "nwo"
+
+[default.extend-identifiers]
+PNGs = "PNGs"
