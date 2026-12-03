@@ -28,87 +28,87 @@ DOMAIN="imslim"
 POT="$LOCALE_DIR/$DOMAIN.pot"
 
 die() {
-	printf 'translations: %s\n' "$*" >&2
-	exit 1
+  printf 'translations: %s\n' "$*" >&2
+  exit 1
 }
 
 require() {
-	local tool
-	for tool in "$@"; do
-		command -v "$tool" >/dev/null 2>&1 || die "missing $tool (install GNU gettext)"
-	done
+  local tool
+  for tool in "$@"; do
+    command -v "$tool" >/dev/null 2>&1 || die "missing $tool (install GNU gettext)"
+  done
 }
 
 po_files() {
-	find "$LOCALE_DIR" -mindepth 3 -maxdepth 3 -name "$DOMAIN.po" 2>/dev/null | sort
+  find "$LOCALE_DIR" -mindepth 3 -maxdepth 3 -name "$DOMAIN.po" 2>/dev/null | sort
 }
 
 extract() {
-	require xgettext
-	mkdir -p "$LOCALE_DIR"
-	local version
-	version="$(sed -n 's/^version = "\(.*\)"/\1/p' "$ROOT/pyproject.toml" | head -n 1)"
-	local -a sources
-	mapfile -t sources < <(cd "$ROOT" && find src/imslim -name '*.py' -not -path '*/locale/*' | sort)
-	(
-		cd "$ROOT"
-		xgettext \
-			--language=Python \
-			--keyword=_ \
-			--from-code=UTF-8 \
-			--package-name=imslim \
-			--package-version="$version" \
-			--output="$POT" \
-			"${sources[@]}"
-	)
-	printf 'extracted %s\n' "${POT#"$ROOT"/}"
+  require xgettext
+  mkdir -p "$LOCALE_DIR"
+  local version
+  version="$(sed -n 's/^version = "\(.*\)"/\1/p' "$ROOT/pyproject.toml" | head -n 1)"
+  local -a sources
+  mapfile -t sources < <(cd "$ROOT" && find src/imslim -name '*.py' -not -path '*/locale/*' | sort)
+  (
+    cd "$ROOT"
+    xgettext \
+      --language=Python \
+      --keyword=_ \
+      --from-code=UTF-8 \
+      --package-name=imslim \
+      --package-version="$version" \
+      --output="$POT" \
+      "${sources[@]}"
+  )
+  printf 'extracted %s\n' "${POT#"$ROOT"/}"
 }
 
 init() {
-	local lang="${1:-}"
-	[ -n "$lang" ] || die "usage: translations.sh init <lang>"
-	require msginit
-	[ -f "$POT" ] || extract
-	local dir="$LOCALE_DIR/$lang/LC_MESSAGES"
-	if [ -e "$dir/$DOMAIN.po" ]; then
-		die "$dir/$DOMAIN.po already exists"
-	fi
-	mkdir -p "$dir"
-	msginit --input="$POT" --locale="$lang" --output-file="$dir/$DOMAIN.po" --no-translator
-	printf 'created %s\n' "${dir#"$ROOT"/}/$DOMAIN.po"
+  local lang="${1:-}"
+  [ -n "$lang" ] || die "usage: translations.sh init <lang>"
+  require msginit
+  [ -f "$POT" ] || extract
+  local dir="$LOCALE_DIR/$lang/LC_MESSAGES"
+  if [ -e "$dir/$DOMAIN.po" ]; then
+    die "$dir/$DOMAIN.po already exists"
+  fi
+  mkdir -p "$dir"
+  msginit --input="$POT" --locale="$lang" --output-file="$dir/$DOMAIN.po" --no-translator
+  printf 'created %s\n' "${dir#"$ROOT"/}/$DOMAIN.po"
 }
 
 update() {
-	require msgmerge
-	[ -f "$POT" ] || die "no $POT; run extract first"
-	local po
-	while IFS= read -r po; do
-		msgmerge --update --backup=none --quiet "$po" "$POT"
-	done < <(po_files)
+  require msgmerge
+  [ -f "$POT" ] || die "no $POT; run extract first"
+  local po
+  while IFS= read -r po; do
+    msgmerge --update --backup=none --quiet "$po" "$POT"
+  done < <(po_files)
 }
 
 compile_catalogs() {
-	require msgfmt
-	local po mo
-	while IFS= read -r po; do
-		mo="${po%.po}.mo"
-		msgfmt --check --output-file="$mo" "$po"
-		printf 'compiled %s\n' "${mo#"$ROOT"/}"
-	done < <(po_files)
+  require msgfmt
+  local po mo
+  while IFS= read -r po; do
+    mo="${po%.po}.mo"
+    msgfmt --check --output-file="$mo" "$po"
+    printf 'compiled %s\n' "${mo#"$ROOT"/}"
+  done < <(po_files)
 }
 
 case "${1:-all}" in
 extract) extract ;;
 init)
-	shift
-	init "$@"
-	;;
+  shift
+  init "$@"
+  ;;
 update) update ;;
 compile) compile_catalogs ;;
 all)
-	extract
-	update
-	compile_catalogs
-	;;
+  extract
+  update
+  compile_catalogs
+  ;;
 *) die "unknown command: $1 (extract | init | update | compile | all)" ;;
 esac

@@ -38,17 +38,17 @@ QT_QPA_PLATFORM=offscreen run_py "$ROOT/scripts/make_icons.py"
 
 # Build the onedir bundle (payload for the AppImage).
 run_pyinstaller \
-    --noconfirm \
-    --clean \
-    --distpath "$OUT_DIR/pyinstaller" \
-    --workpath "$OUT_DIR/build" \
-    "$ROOT/imslim.spec"
+  --noconfirm \
+  --clean \
+  --distpath "$OUT_DIR/pyinstaller" \
+  --workpath "$OUT_DIR/build" \
+  "$ROOT/imslim.spec"
 
 # The bundled encoders must land where binary_resolver looks for them when
 # frozen; a wrong relative path silently falls back to PATH.
 if [[ ! -x "$OUT_DIR/pyinstaller/ImSlim/_internal/imslim/bin/linux-x86_64/oxipng" ]]; then
-    log "bundled tools are missing from the PyInstaller bundle"
-    exit 1
+  log "bundled tools are missing from the PyInstaller bundle"
+  exit 1
 fi
 
 # Lay out a standard AppDir around the PyInstaller bundle.
@@ -62,16 +62,16 @@ cp "$ROOT/assets/imslim-now.desktop" "$APP_DIR/usr/share/applications/imslim-now
 cp "$ROOT/assets/imslim.desktop" "$APP_DIR/imslim.desktop"
 
 for size in 16 32 64 128 256 512; do
-    dir="$APP_DIR/usr/share/icons/hicolor/${size}x${size}/apps"
-    mkdir -p "$dir"
-    cp "$ROOT/build/icon/imslim-$size.png" "$dir/imslim.png"
+  dir="$APP_DIR/usr/share/icons/hicolor/${size}x${size}/apps"
+  mkdir -p "$dir"
+  cp "$ROOT/build/icon/imslim-$size.png" "$dir/imslim.png"
 done
 ln -sf "usr/share/icons/hicolor/512x512/apps/imslim.png" "$APP_DIR/imslim.png"
 
 # AppRun also installs the menu entries and icons it ships, so a downloaded
 # AppImage is a complete install with no extra steps. $APPIMAGE is the real
 # file the user runs; $SELF is a path inside the mounted image.
-cat > "$APP_DIR/AppRun" <<'EOF'
+cat >"$APP_DIR/AppRun" <<'EOF'
 #!/bin/sh
 SELF="$(readlink -f "$0")"
 HERE="${SELF%/*}"
@@ -118,15 +118,18 @@ APPIMAGETOOL_VERSION="1.9.1"
 APPIMAGETOOL_SHA256="ed4ce84f0d9caff66f50bcca6ff6f35aae54ce8135408b3fa33abfc3cb384eb0"
 APPIMAGETOOL="$ROOT/.build/appimagetool"
 verify_appimagetool() {
-    echo "$APPIMAGETOOL_SHA256  $APPIMAGETOOL" | sha256sum -c --quiet
+  echo "$APPIMAGETOOL_SHA256  $APPIMAGETOOL" | sha256sum -c --quiet
 }
 if [[ ! -x "$APPIMAGETOOL" ]] || ! verify_appimagetool 2>/dev/null; then
-    log "downloading appimagetool $APPIMAGETOOL_VERSION"
-    curl -fsSLo "$APPIMAGETOOL" \
-        "https://github.com/AppImage/appimagetool/releases/download/$APPIMAGETOOL_VERSION/appimagetool-x86_64.AppImage"
-    chmod +x "$APPIMAGETOOL"
+  log "downloading appimagetool $APPIMAGETOOL_VERSION"
+  curl -fsSLo "$APPIMAGETOOL" \
+    "https://github.com/AppImage/appimagetool/releases/download/$APPIMAGETOOL_VERSION/appimagetool-x86_64.AppImage"
+  chmod +x "$APPIMAGETOOL"
 fi
-verify_appimagetool || { log "appimagetool sha256 mismatch"; exit 1; }
+verify_appimagetool || {
+  log "appimagetool sha256 mismatch"
+  exit 1
+}
 
 "$APPIMAGETOOL" --appimage-extract-and-run "$APP_DIR" "$OUT_DIR/$APPIMAGE_NAME"
 rm -rf "$APP_DIR"

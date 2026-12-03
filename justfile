@@ -13,6 +13,8 @@
 # - Edit this header in `~/Projects/.scaffold/template/justfile.jinja` first, then the repos.
 # --- end just conventions -----------------------------------------------------------
 
+import? 'format.just'
+
 _data_home := env("XDG_DATA_HOME", home_dir() / ".local" / "share")
 _groups := env("GROUPS", "")
 
@@ -84,7 +86,7 @@ doctor:
     #!/bin/sh
     set -u
     missing=0
-    for tool in git cog actionlint zizmor uv typos; do
+    for tool in git cog actionlint zizmor uv typos shfmt taplo yamlfmt; do
         if command -v "$tool" >/dev/null 2>&1; then
             printf 'ok      %s\n' "$tool"
         else
@@ -102,12 +104,12 @@ fix:
 
 #----------------------------------------------------------------------
 # Rewrite formatting.
-format:
+format: format-config
     uv run ruff format .
 
 #----------------------------------------------------------------------
 # Fail if anything needs formatting.
-format-check:
+format-check: format-config-check
     uv run --locked ruff format --check .
 
 #----------------------------------------------------------------------
