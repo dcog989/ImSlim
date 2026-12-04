@@ -3,6 +3,25 @@
 Version history of notable project changes, using [conventional commits](https://www.conventionalcommits.org/):
 
 - - -
+## v2.3.0 - 2026-12-04
+#### Features
+- (**about**) refine the About page layout - (a84c7ae) - dcog989
+#### Build system
+- (**deps**) bump taiki-e/install-action from 2.90.8 to 2.90.11 - (c4068ec) - dependabot[bot]
+- (**deps**) bump taiki-e/install-action from 2.89.1 to 2.90.8 - (3f168a1) - dependabot[bot]
+#### Continuous Integration
+- (**release**) disable Go module cache - (fa73039) - dcog989
+- disable setup-go module cache - (d7bc7be) - dcog989
+- align workflows, hooks and justfile with the scaffold convention - (204ad5d) - dcog989
+#### Miscellaneous Chores
+- (**cog**) add the cog.toml header - (996bfa8) - dcog989
+- (**cog**) adopt the minimal cog.toml format - (b6d9886) - dcog989
+- (**just**) install by symlinking the editable venv instead of a uv tool - (da7bd7e) - dcog989
+- sync formatter setup from scaffold - (7ff39b0) - dcog989
+- sync .gitignore from scaffold - (6834235) - dcog989
+
+- - -
+
 ## v2.2.1 - 2026-11-26
 #### Bug Fixes
 - (**build**) rename package-linux to package and call just in CI - (1b29c2c) - dcog989
