@@ -174,7 +174,7 @@ jobs:
         run: just build
 
       - name: Check the wheel bundles the tools
-        run: unzip -l dist/*.whl | grep -q "imslim/bin/"
+        run: grep -q "imslim/bin/" < <(unzip -l dist/*.whl)
 
       - name: Smoke-run the wheel
         run: |
