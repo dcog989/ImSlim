@@ -3,6 +3,21 @@
 Version history of notable project changes, using [conventional commits](https://www.conventionalcommits.org/):
 
 - - -
+## v2.3.1 - 2026-12-10
+#### Bug Fixes
+- (**ci**) pass the wheel listing to grep via process substitution - (d19500c) - dcog989
+- (**taplo**) match excludes in nested directories - (a8e0730) - dcog989
+#### Build system
+- (**deps**) bump astral-sh/setup-uv from 10.4.0 to 10.4.2 - (9e43032) - dependabot[bot]
+- (**deps**) bump taiki-e/install-action from 2.90.11 to 2.90.16 - (0ef5be7) - dependabot[bot]
+- (**deps**) bump actions/setup-go from 7.0.0 to 7.1.0 - (fc7cad2) - dependabot[bot]
+#### Miscellaneous Chores
+- (**deps**) set dependabot commit prefix - (3347aaa) - dcog989
+- (**template**) exclude .copier-answers.yml from yamlfmt - (c52f396) - dcog989
+- updates - (5ecf31b) - dcog989
+
+- - -
+
 ## v2.3.0 - 2026-12-04
 #### Features
 - (**about**) refine the About page layout - (a84c7ae) - dcog989
