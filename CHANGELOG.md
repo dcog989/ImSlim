@@ -3,6 +3,14 @@
 Version history of notable project changes, using [conventional commits](https://www.conventionalcommits.org/):
 
 - - -
+## v2.3.2 - 2026-12-24
+#### Miscellaneous Chores
+- (**deps**) bump taiki-e/install-action from 2.91.1 to 2.91.5 - (b97fe20) - dependabot[bot]
+- (**deps**) bump taiki-e/install-action from 2.90.16 to 2.91.1 - (8e755d3) - dependabot[bot]
+- updates - (0f39b55) - dcog989
+
+- - -
+
 ## v2.3.1 - 2026-12-10
 #### Bug Fixes
 - (**ci**) pass the wheel listing to grep via process substitution - (d19500c) - dcog989
